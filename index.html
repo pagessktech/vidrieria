@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vitraria - Soluciones premium en vidrio y aluminio. Mamparas, espejos y cerramientos de alta gama en Argentina.">
+    <title>Vitraria | Arquitectura en Vidrio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Estilos Personalizados y Configuración -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'glass-dark': 'rgba(18, 18, 18, 0.85)',
+                        'glass-light': 'rgba(255, 255, 255, 0.1)',
+                        'accent': '#C0A062', // Gold/Bronze elegante
+                        'accent-hover': '#D4B475',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & Base */
+        body {
+            background-color: #0a0a0a;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* Smooth Scroll */
+        html { scroll-behavior: smooth; }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-nav {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+        .loader-bar {
+            width: 0%;
+            height: 2px;
+            background: #C0A062;
+            transition: width 2s ease-in-out;
+            margin-top: 20px;
+            box-shadow: 0 0 10px #C0A062;
+        }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Chatbot Slide Animation */
+        .chat-window {
+            transform: translateY(120%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .chat-window.open { transform: translateY(0); }
+
+        /* Floating Buttons Animation */
+        .float-btn { transition: transform 0.3s, box-shadow 0.3s; }
+        .float-btn:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+
+        /* Fade In Animation Classes (managed by JS IntersectionObserver) */
+        .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="antialiased selection:bg-accent selection:text-black">
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <h1 class="font-serif text-4xl italic text-white tracking-widest fade-in">VITRARIA</h1>
+        <div class="w-64 h-0.5 bg-gray-800 mt-4 rounded-full overflow-hidden">
+            <div class="loader-bar h-full" id="loader-progress"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2 font-sans uppercase tracking-widest">Cargando Experiencia</p>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-serif italic text-white tracking-widest flex items-center gap-2">
+                <i data-lucide="gem" class="w-6 h-6 text-accent"></i>
+                VITRARIA
+            </a>
+            <div class="hidden md:flex items-center gap-8 font-sans text-sm tracking-wide text-gray-300">
+                <a href="#nosotros" class="hover:text-accent transition-colors">Nosotros</a>
+                <a href="#servicios" class="hover:text-accent transition-colors">Servicios</a>
+                <a href="#testimonios" class="hover:text-accent transition-colors">Proyectos</a>
+                <a href="#faq" class="hover:text-accent transition-colors">FAQ</a>
+                <a href="#contacto" class="px-6 py-2 border border-accent text-accent hover:bg-accent hover:text-black transition-all duration-300 rounded-sm">
+                    Cotizar
+                </a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-black/95 border-b border-gray-800 py-4 flex-col items-center gap-4 md:hidden">
+             <a href="#nosotros" class="text-gray-300 hover:text-accent">Nosotros</a>
+             <a href="#servicios" class="text-gray-300 hover:text-accent">Servicios</a>
+             <a href="#contacto" class="text-accent border border-accent px-4 py-1">Cotizar</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen w-full overflow-hidden flex items-center justify-center">
+        <!-- Background Image with Overlay -->
+        <div class="absolute inset-0 bg-hero-pattern bg-cover bg-center bg-no-repeat transform scale-105 animate-[pulse_10s_ease-in-out_infinite]"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-[#0a0a0a]"></div>
+        
+        <div class="relative z-10 text-center px-6 max-w-4xl mx-auto fade-up delay-200">
+            <span class="block text-accent font-sans text-sm tracking-[0.3em] mb-4 uppercase">Calidad Premium en Vidrio</span>
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl text-white mb-6 leading-tight">
+                Transparencia que <br> <span class="text-gradient italic">Define Espacios</span>
+            </h1>
+            <p class="font-sans text-gray-300 text-lg md:text-xl mb-10 font-light max-w-2xl mx-auto">
+                Diseñamos y materializamos soluciones en vidrio de alta prestación para hogares y comercios exigentes.
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <a href="#contacto" class="px-8 py-4 bg-accent text-black font-semibold tracking-wide hover:bg-white transition-all duration-300 shadow-[0_0_20px_rgba(192,160,98,0.3)]">
+                    Solicitar Asesoramiento
+                </a>
+                <a href="#servicios" class="px-8 py-4 border border-white/30 text-white hover:bg-white/10 backdrop-blur-md transition-all duration-300">
+                    Ver Colección
+                </a>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <i data-lucide="chevron-down" class="text-gray-500 w-8 h-8"></i>
+        </div>
+    </header>
+
+    <!-- Sobre Nosotros (Trayectoria) -->
+    <section id="nosotros" class="py-24 px-6 relative">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+            <div class="relative fade-up">
+                <!-- Image Stack -->
+                <div class="relative z-10">
+                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Taller de Vidrio" class="w-full h-[500px] object-cover grayscale hover:grayscale-0 transition-all duration-700 rounded-sm shadow-2xl">
+                </div>
+                <div class="absolute -bottom-6 -right-6 w-40 h-40 bg-accent/20 backdrop-blur-lg border border-accent/30 z-20 flex items-center justify-center">
+                    <span class="font-serif text-4xl text-accent italic">15+</span>
+                </div>
+            </div>
+            
+            <div class="fade-up">
+                <h3 class="text-accent text-sm tracking-widest uppercase mb-2">Nuestra Esencia</h3>
+                <h2 class="font-serif text-4xl md:text-5xl text-white mb-6">Más que vidrieros, somos <span class="italic text-gray-400">artesanos de la luz</span>.</h2>
+                <p class="text-gray-400 mb-6 leading-relaxed font-light">
+                    En Vitraria, entendemos que el vidrio no es solo un material de construcción, es el elemento que conecta el interior con el exterior. 
+                    Con más de 15 años de trayectoria en el mercado argentino, combinamos tecnología de corte preciso con la delicadeza del acabado manual.
+                </p>
+                <ul class="space-y-4 font-sans text-gray-300 mb-8">
+                    <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="text-accent w-5 h-5"></i> Materiales de calidad certificada (Vasa, Blindex).</li>
+                    <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="text-accent w-5 h-5"></i> Instalación por técnicos matriculados.</li>
+                    <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="text-accent w-5 h-5"></i> Asesoramiento de diseño personalizado.</li>
+                </ul>
+                <div class="w-full h-px bg-gray-800 mb-8"></div>
+                <div class="flex items-center gap-4">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Fundador" class="w-12 h-12 rounded-full grayscale">
+                    <div>
+                        <p class="text-white font-serif italic">Roberto Mazzoni</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Maestro Vidriero & Fundador</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Servicios -->
+    <section id="servicios" class="py-24 bg-[#0f0f0f] relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-3xl mx-auto mb-16 fade-up">
+                <h2 class="font-serif text-4xl md:text-5xl text-white mb-4">Nuestros Servicios</h2>
+                <p class="text-gray-400 font-light">Soluciones integrales donde la estética se encuentra con la funcionalidad.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Service Card 1 -->
+                <div class="glass-panel p-8 hover:bg-white/5 transition-all duration-500 group cursor-pointer fade-up">
+                    <div class="w-14 h-14 bg-accent/10 flex items-center justify-center rounded-full mb-6 group-hover:bg-accent transition-colors duration-500">
+                        <i data-lucide="maximize" class="text-accent w-6 h-6 group-hover:text-black"></i>
+                    </div>
+                    <h3 class="text-xl text-white font-serif mb-3">Cerramientos & Mamparas</h3>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed mb-6">
+                        Transformá tu baño o balcón. Mamparas de vidrio templado a medida y cerramientos acústicos que no invaden la visual.
+                    </p>
+                    <a href="#" class="text-accent text-sm uppercase tracking-widest group-hover:text-white transition-colors flex items-center gap-2">
+                        Ver detalles <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <!-- Service Card 2 -->
+                <div class="glass-panel p-8 hover:bg-white/5 transition-all duration-500 group cursor-pointer fade-up" style="transition-delay: 100ms;">
+                    <div class="w-14 h-14 bg-accent/10 flex items-center justify-center rounded-full mb-6 group-hover:bg-accent transition-colors duration-500">
+                        <i data-lucide="shield-check" class="text-accent w-6 h-6 group-hover:text-black"></i>
+                    </div>
+                    <h3 class="text-xl text-white font-serif mb-3">Vidrios de Seguridad</h3>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed mb-6">
+                        Laminados y templados (Blindex). Máxima resistencia para frentes de locales, barandas y escaleras flotantes.
+                    </p>
+                    <a href="#" class="text-accent text-sm uppercase tracking-widest group-hover:text-white transition-colors flex items-center gap-2">
+                        Ver detalles <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <!-- Service Card 3 -->
+                <div class="glass-panel p-8 hover:bg-white/5 transition-all duration-500 group cursor-pointer fade-up" style="transition-delay: 200ms;">
+                    <div class="w-14 h-14 bg-accent/10 flex items-center justify-center rounded-full mb-6 group-hover:bg-accent transition-colors duration-500">
+                        <i data-lucide="frame" class="text-accent w-6 h-6 group-hover:text-black"></i>
+                    </div>
+                    <h3 class="text-xl text-white font-serif mb-3">Espejos & Decoración</h3>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed mb-6">
+                        Espejos con bordes pulidos, biselados o retroiluminados LED. Tapas de mesa y estanterías minimalistas.
+                    </p>
+                    <a href="#" class="text-accent text-sm uppercase tracking-widest group-hover:text-white transition-colors flex items-center gap-2">
+                        Ver detalles <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beneficios / Why Us -->
+    <section class="py-20 border-y border-gray-900 bg-neutral-900/50">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div class="fade-up">
+                <h4 class="text-4xl font-serif text-white mb-2">24h</h4>
+                <p class="text-xs text-gray-400 uppercase tracking-widest">Reposición Urgente</p>
+            </div>
+            <div class="fade-up delay-100">
+                <h4 class="text-4xl font-serif text-white mb-2">10A</h4>
+                <p class="text-xs text-gray-400 uppercase tracking-widest">Garantía Escrita</p>
+            </div>
+            <div class="fade-up delay-200">
+                <h4 class="text-4xl font-serif text-white mb-2">100%</h4>
+                <p class="text-xs text-gray-400 uppercase tracking-widest">A Medida</p>
+            </div>
+            <div class="fade-up delay-300">
+                <h4 class="text-4xl font-serif text-white mb-2">Premium</h4>
+                <p class="text-xs text-gray-400 uppercase tracking-widest">Terminaciones</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonios -->
+    <section id="testimonios" class="py-24 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <i data-lucide="quote" class="w-12 h-12 text-accent mx-auto mb-8 opacity-50"></i>
+            <div class="fade-up">
+                <p class="font-serif text-2xl md:text-3xl text-gray-200 italic leading-relaxed mb-8">
+                    "Contratamos a Vitraria para el cerramiento de nuestra galería. La atención al detalle fue impecable y el equipo trabajó con una limpieza sorprendente. El resultado elevó la categoría de toda la casa."
+                </p>
+                <div class="flex items-center justify-center gap-4">
+                    <div class="w-12 h-12 bg-gray-700 rounded-full overflow-hidden">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Cliente" class="object-cover">
+                    </div>
+                    <div class="text-left">
+                        <p class="text-white font-sans font-semibold">Carolina Estevanez</p>
+                        <p class="text-accent text-xs uppercase tracking-wider">Arquitecta - Zona Norte</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-24 bg-[#0f0f0f]">
+        <div class="max-w-3xl mx-auto px-6">
+            <h2 class="font-serif text-4xl text-white mb-12 text-center">Preguntas Frecuentes</h2>
+            
+            <div class="space-y-4 fade-up">
+                <!-- Item 1 -->
+                <div class="glass-panel rounded-sm overflow-hidden">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center text-white hover:bg-white/5 transition-colors" onclick="toggleFaq(this)">
+                        <span class="font-sans font-light">¿Hacen presupuestos a domicilio?</span>
+                        <i data-lucide="plus" class="w-5 h-5 text-accent transition-transform duration-300"></i>
+                    </button>
+                    <div class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out bg-black/20">
+                        <p class="p-6 text-gray-400 font-light text-sm">
+                            Sí, realizamos visitas técnicas para tomar medidas exactas y evaluar la viabilidad del proyecto en CABA y GBA. Esta visita se bonifica si se confirma el trabajo.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Item 2 -->
+                <div class="glass-panel rounded-sm overflow-hidden">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center text-white hover:bg-white/5 transition-colors" onclick="toggleFaq(this)">
+                        <span class="font-sans font-light">¿Qué demora tienen los trabajos a medida?</span>
+                        <i data-lucide="plus" class="w-5 h-5 text-accent transition-transform duration-300"></i>
+                    </button>
+                    <div class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out bg-black/20">
+                        <p class="p-6 text-gray-400 font-light text-sm">
+                            Depende de la complejidad. Cortes simples en el día o 24hs. Mamparas y cerramientos templados suelen demorar entre 10 a 15 días hábiles debido al proceso de templado en horno.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="glass-panel rounded-sm overflow-hidden">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center text-white hover:bg-white/5 transition-colors" onclick="toggleFaq(this)">
+                        <span class="font-sans font-light">¿Trabajan con tarjetas o Mercado Pago?</span>
+                        <i data-lucide="plus" class="w-5 h-5 text-accent transition-transform duration-300"></i>
+                    </button>
+                    <div class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out bg-black/20">
+                        <p class="p-6 text-gray-400 font-light text-sm">
+                            Aceptamos efectivo, transferencias (descuento especial) y todas las tarjetas a través de Mercado Pago. Ofrecemos Factura A y B.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contacto" class="bg-black pt-20 pb-10 border-t border-gray-900">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1 md:col-span-2">
+                <h2 class="text-3xl font-serif text-white italic mb-6 flex items-center gap-2">
+                    <i data-lucide="gem" class="w-6 h-6 text-accent"></i> VITRARIA
+                </h2>
+                <p class="text-gray-500 font-light max-w-sm mb-6">
+                    Elevando estándares en arquitectura de vidrio. Diseños exclusivos, seguridad garantizada y atención personalizada.
+                </p>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-sans font-semibold mb-6 uppercase text-sm tracking-widest">Contacto</h4>
+                <ul class="space-y-4 text-gray-400 font-light text-sm">
+                    <li class="flex items-start gap-3">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-accent shrink-0"></i>
+                        Av. del Libertador 1200, Vicente López, Buenos Aires.
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i data-lucide="phone" class="w-5 h-5 text-accent shrink-0"></i>
+                        +54 9 11 3456-7890
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i data-lucide="mail" class="w-5 h-5 text-accent shrink-0"></i>
+                        contacto@vitraria.com.ar
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-sans font-semibold mb-6 uppercase text-sm tracking-widest">Horarios</h4>
+                <ul class="space-y-2 text-gray-400 font-light text-sm">
+                    <li>Lun - Vie: 09:00 - 18:00</li>
+                    <li>Sábados: 09:00 - 13:00</li>
+                    <li class="text-accent pt-2">Domingos cerrado</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 pt-8 border-t border-gray-900 flex flex-col md:flex-row justify-between items-center text-xs text-gray-600">
+            <p>&copy; 2023 Vitraria. Todos los derechos reservados.</p>
+            <div class="flex gap-4 mt-4 md:mt-0">
+                <a href="#" class="hover:text-white transition-colors">Instagram</a>
+                <a href="#" class="hover:text-white transition-colors">Privacidad</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botones Flotantes & Chatbot -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-4 items-end">
+        
+        <!-- Chat Window -->
+        <div id="chat-window" class="chat-window hidden bg-[#1a1a1a] border border-gray-800 w-80 rounded-lg shadow-2xl overflow-hidden mb-2">
+            <div class="bg-neutral-900 p-4 border-b border-gray-800 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i data-lucide="bot" class="text-black w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-white text-sm font-semibold">Asistente Vitraria</p>
+                        <p class="text-xs text-green-500 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> En línea
+                        </p>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-gray-500 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div id="chat-messages" class="h-64 overflow-y-auto p-4 space-y-3 bg-[#111]">
+                <!-- Mensaje Bienvenida -->
+                <div class="flex gap-2 items-start">
+                    <div class="w-6 h-6 bg-accent rounded-full flex-shrink-0 mt-1"></div>
+                    <div class="bg-neutral-800 text-gray-200 p-3 rounded-r-lg rounded-bl-lg text-xs font-light leading-relaxed shadow-sm">
+                        Hola, bienvenido a Vitraria. ¿En qué puedo ayudarte hoy? <br>Podés preguntarme por horarios, ubicación o presupuestos.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-3 bg-neutral-900 border-t border-gray-800 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Escribí tu consulta..." 
+                       class="w-full bg-black text-white text-sm px-3 py-2 rounded-md border border-gray-700 focus:outline-none focus:border-accent">
+                <button onclick="sendMessage()" class="bg-accent text-black p-2 rounded-md hover:bg-white transition-colors">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Actions -->
+        <button onclick="toggleChat()" class="float-btn w-14 h-14 bg-neutral-800 text-white rounded-full flex items-center justify-center shadow-lg border border-gray-700 group relative">
+            <i data-lucide="message-square" class="w-6 h-6"></i>
+            <span class="absolute right-full mr-3 bg-white text-black text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Consultas</span>
+        </button>
+
+        <a href="https://instagram.com" target="_blank" class="float-btn w-14 h-14 bg-gradient-to-tr from-purple-600 to-pink-600 text-white rounded-full flex items-center justify-center shadow-lg">
+            <i data-lucide="instagram" class="w-7 h-7"></i>
+        </a>
+
+        <a href="https://whatsapp.com" target="_blank" class="float-btn w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-lg">
+            <i data-lucide="phone" class="w-6 h-6"></i>
+        </a>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // 1. Inicialización de Iconos
+        lucide.createIcons();
+
+        // 2. Preloader Logic
+        window.onload = function() {
+            const loader = document.getElementById('loader-progress');
+            const preloader = document.getElementById('preloader');
+            
+            // Simular carga
+            setTimeout(() => {
+                loader.style.width = '100%';
+            }, 100);
+
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 800);
+            }, 2000);
+        };
+
+        // 3. Intersection Observer para animaciones de scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target); // Solo animar una vez
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-up').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // 4. Accordion Logic (FAQ)
+        function toggleFaq(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('i'); // El icono Lucide es un SVG reemplazado, pero buscamos el contenedor o manejamos rotación
+            
+            // Como Lucide reemplaza el <i> con <svg>, aplicamos rotación al SVG hijo
+            const svgIcon = button.querySelector('svg');
+
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                svgIcon.style.transform = "rotate(0deg)";
+                button.classList.remove('bg-white/5');
+            } else {
+                // Cierra otros
+                document.querySelectorAll('.max-h-0').forEach(el => el.style.maxHeight = null);
+                document.querySelectorAll('button svg').forEach(el => el.style.transform = "rotate(0deg)");
+                
+                content.style.maxHeight = content.scrollHeight + "px";
+                svgIcon.style.transform = "rotate(45deg)";
+                button.classList.add('bg-white/5');
+            }
+        }
+
+        // 5. Chatbot Logic
+        function toggleChat() {
+            const chat = document.getElementById('chat-window');
+            chat.classList.toggle('hidden');
+            // Pequeño delay para permitir que quite el hidden antes de animar
+            setTimeout(() => {
+                chat.classList.toggle('open');
+            }, 10);
+        }
+
+        const chatInput = document.getElementById('chat-input');
+        chatInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function sendMessage() {
+            const input = chatInput.value.trim().toLowerCase();
+            if (!input) return;
+
+            addMessage(chatInput.value, 'user');
+            chatInput.value = '';
+
+            // Simular "escribiendo..."
+            setTimeout(() => {
+                const response = getBotResponse(input);
+                addMessage(response, 'bot');
+            }, 800);
+        }
+
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            
+            if (sender === 'bot') {
+                div.className = 'flex gap-2 items-start';
+                div.innerHTML = `
+                    <div class="w-6 h-6 bg-accent rounded-full flex-shrink-0 mt-1"></div>
+                    <div class="bg-neutral-800 text-gray-200 p-3 rounded-r-lg rounded-bl-lg text-xs font-light leading-relaxed shadow-sm fade-up visible">
+                        ${text}
+                    </div>
+                `;
+            } else {
+                div.className = 'flex gap-2 items-start justify-end';
+                div.innerHTML = `
+                    <div class="bg-accent text-black p-3 rounded-l-lg rounded-br-lg text-xs font-medium shadow-sm fade-up visible">
+                        ${text}
+                    </div>
+                `;
+            }
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(input) {
+            if (input.includes('precio') || input.includes('cuanto') || input.includes('presupuesto') || input.includes('valor')) {
+                return "Como trabajamos a medida, necesitamos las dimensiones aproximadas para cotizar. ¿Podrías enviarnos un WhatsApp con las medidas?";
+            }
+            if (input.includes('hora') || input.includes('abierto')) {
+                return "Estamos de Lunes a Viernes de 9 a 18hs y Sábados de 9 a 13hs.";
+            }
+            if (input.includes('donde') || input.includes('ubicacion') || input.includes('direccion')) {
+                return "Nuestro showroom está en Av. del Libertador 1200, Vicente López.";
+            }
+            if (input.includes('mampara') || input.includes('espejo') || input.includes('vidrio')) {
+                return "Realizamos todo tipo de trabajos en vidrio y espejos. Te recomiendo ver nuestra sección de servicios o hablarnos al WhatsApp para asesorarte mejor.";
+            }
+            return "Gracias por tu consulta. Para una atención más rápida, te sugerimos hacer clic en el botón de WhatsApp.";
+        }
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        }
+
+        // Navbar Glass effect on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-lg');
+                nav.style.background = 'rgba(10, 10, 10, 0.9)';
+            } else {
+                nav.classList.remove('shadow-lg');
+                nav.style.background = 'rgba(10, 10, 10, 0.7)';
+            }
+        });
+    </script>
+</body>
+</html>
